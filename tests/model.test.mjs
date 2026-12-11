@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_PLAN, bodyStats, dateKey, daysBetween, freshDatabase, nextMay, normalizeDatabase,
-  personalRecords, recommendation, shiftDate, startSession, targetLabel, trainingStreak, weekStats,
+  personalRecords, previousSets, recommendation, shiftDate, startSession, targetLabel, trainingStreak, weekStats,
   weekStart, workoutHistory, workoutVolume,
 } from '../src/model.js';
 
@@ -54,6 +54,28 @@ test('excludes future logs and unfinished v2 sets from weekly performance and re
   assert.equal(week.sets, 1);
   assert.equal(workoutHistory(database).length, 2);
   assert.equal(personalRecords(database, today)[0].weight, 80);
+});
+
+test('preserves explicit side settings and compares matching exercise configurations', () => {
+  const database = freshDatabase(today);
+  const template = database.programme[1];
+  const exercise = template.exercises.find(item => item.key === 'split-squat');
+  const workout = startSession(database, template, today);
+  const perLeg = workout.exercises.find(item => item.key === exercise.key);
+  Object.assign(perLeg.sets[0], { weight: 20, reps: 8, done: true });
+  const combined = { ...perLeg, id: 'combined', side: '', sets: [{ id: 'combined-set', weight: 30, reps: 10, done: true }] };
+  const timed = { ...combined, id: 'timed', mode: 'time', sets: [{ id: 'timed-set', weight: null, reps: 45, done: true }] };
+  workout.exercises.push(combined, timed);
+  database.workouts.push(workout);
+
+  const restored = normalizeDatabase(database, today);
+  assert.equal(restored.workouts[0].exercises.find(item => item.id === combined.id).side, '');
+  assert.equal(workoutVolume(restored.workouts[0]), 620);
+  assert.equal(personalRecords(restored, today).filter(item => item.name === exercise.name).length, 3);
+  const cache = new Map();
+  assert.equal(previousSets(restored, perLeg, today, template.id, cache)[0].reps, 8);
+  assert.equal(previousSets(restored, combined, today, template.id, cache)[0].reps, 10);
+  assert.equal(previousSets(restored, timed, today, template.id, cache)[0].reps, 45);
 });
 
 test('keeps a streak while the current week is still in progress', () => {

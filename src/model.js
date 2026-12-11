@@ -122,9 +122,9 @@ export function exerciseKey(name) {
 }
 
 export function targetLabel(item) {
-  const units = item.mode === 'time' ? ' sec' : item.side ? ` per ${item.side}` : '';
+  const units = item.mode === 'time' ? ' sec' : '';
   const reps = item.reps === null ? 'max clean reps' : `${item.reps}${item.max ? `–${item.max}` : ''}${units}`;
-  return `${item.sets} × ${reps}`;
+  return `${item.sets} × ${reps}${item.side ? ` per ${item.side}` : ''}`;
 }
 
 function normalizeTemplate(item, defaultRest) {
@@ -158,7 +158,7 @@ function normalizeLoggedExercise(item, defaultRest, legacy = false) {
   return {
     id: String(item.id ?? uid()), key, name, target: string(item.target),
     mode: Object.hasOwn(MODES, item.mode) ? item.mode : preset?.mode ?? 'weight',
-    side: ['leg', 'arm'].includes(item.side) ? item.side : preset?.side ?? '',
+    side: ['', 'leg', 'arm'].includes(item.side) ? item.side : preset?.side ?? '',
     rest: Math.trunc(between(item.rest, 0, 1800, preset?.rest ?? defaultRest)),
     sets: list(item.sets).map(set => normalizeSet(set, legacy)),
   };
@@ -236,11 +236,14 @@ export const workoutHistory = database => database.workouts.slice()
 export const recentWorkouts = (database, today = dateKey()) =>
   workoutHistory(database).filter(item => item.date <= today);
 
+const performanceKey = item => JSON.stringify([item.key, item.mode, item.side]);
+
 export function previousSets(database, item, date, preferredId, cache) {
-  const cacheKey = JSON.stringify([item.key, date, preferredId]);
+  const cacheKey = JSON.stringify([performanceKey(item), date, preferredId]);
   if (cache?.has(cacheKey)) return cache.get(cacheKey);
   const candidates = recentWorkouts(database, date).map(workout => ({
     workout, exercise: workout.exercises.find(exercise => exercise.key === item.key && exercise.mode === item.mode &&
+      exercise.side === item.side &&
       exercise.sets.some(set => workingSet(set) && set.reps > 0)),
   })).filter(item => item.exercise);
   const same = candidates.find(item => preferredId && item.workout.programmeId === preferredId);
@@ -315,7 +318,7 @@ export function personalRecords(database, today = dateKey()) {
     for (const item of workout.exercises) {
       for (const set of item.sets.filter(workingSet)) {
         if (!(set.reps > 0)) continue;
-        const key = JSON.stringify([item.key, item.mode]);
+        const key = performanceKey(item);
         const old = records.get(key);
         const load = item.mode === 'weight' ? set.weight ?? 0 : 0;
         if (!old || load > old.weight || load === old.weight && set.reps > old.reps) {

@@ -1,4 +1,4 @@
-const CACHE = 'athlete-hq-v2.0.0';
+const CACHE = 'athlete-hq-v2.0.1';
 const FILES = [
   './index.html', './manifest.json', './styles.css',
   './src/app.js', './src/model.js', './src/ui.js', './src/icons.js', './src/charts.js',
@@ -8,7 +8,9 @@ const shell = new URL('./index.html', self.registration.scope).href;
 const assets = new Set(FILES.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE)
+    .then(cache => cache.addAll(FILES.map(path => new Request(path, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

@@ -1,8 +1,7 @@
 {
-  "id": "./",
   "name": "Athlete HQ",
   "short_name": "Athlete HQ",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#10110f",
