@@ -1,0 +1,38 @@
+const paths = {
+  home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+  dumbbell: '<path d="m6.5 17.5 11-11M3 16l5 5m8-18 5 5M3 21l1.5-1.5M21 3l-1.5 1.5M4.5 13.5l6 6m3-15 6 6"/>',
+  progress: '<path d="M3 3v18h18M7 15l4-4 4 2 6-7m0 0h-4m4 0v4"/>',
+  body: '<circle cx="12" cy="5" r="2"/><path d="m5 9 7 2 7-2m-7 2v3m0 0-4 6m4-6 4 6"/>',
+  settings: '<path d="M10 3h4l.6 2.4a7 7 0 0 1 1.5.9l2.4-.7 2 3.5-1.8 1.7a7 7 0 0 1 0 1.8l1.8 1.7-2 3.5-2.4-.7a7 7 0 0 1-1.5.9L14 21h-4l-.6-2.4a7 7 0 0 1-1.5-.9l-2.4.7-2-3.5 1.8-1.7a7 7 0 0 1 0-1.8L3.5 9.7l2-3.5 2.4.7a7 7 0 0 1 1.5-.9L10 3z"/><circle cx="12" cy="12" r="2.7"/>',
+  bolt: '<path d="M13.5 2 4 13h7l-.5 9L20 11h-7z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  play: '<path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/>',
+  scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10a4 4 0 0 1 8 0m-4 1 2-3"/>',
+  fire: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-6 0 2-1 3-2 3 1-3 0-7-3-10 0 4-2 5-4 8-1.2 1.5-2 3-2 5 0 4 3 7 7 7z"/><path d="M12 22c-2 0-3.5-1.5-3.5-3.5 0-1.5 1-3 3.5-5 0 2 3.5 3 3.5 5 0 2-1.5 3.5-3.5 3.5z"/>',
+  pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  flag: '<path d="M4 22V3m0 1c6-5 10 4 16 0v11c-6 4-10-5-16 0"/>',
+  trophy: '<path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
+  rugby: '<path d="M3 21c-1.4-5.3.8-10.2 4.7-14.1C11.6 3 16.4 1.6 21 3c1.4 4.6-.1 9.5-4 13.4C13.1 20.3 8.3 22.4 3 21zM8 16l8-8m-7 4 3 3m0-6 3 3"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  timer: '<circle cx="12" cy="14" r="7"/><path d="M9 3h6m-3 8v3l2 2m4-7 2-2"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  edit: '<path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14l-1 6z"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>',
+  swap: '<path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+};
+
+export function icon(name, size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? ''}</svg>`;
+}
