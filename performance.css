@@ -1,0 +1,245 @@
+/* Athlete HQ performance layout */
+:root {
+  --bg:#0b0c0e; --rail:var(--bg); --panel:#15171a; --surface:#202327; --field:#101114;
+  --text:#f4f5f7; --muted:#a8abb2; --subtle:#959aa3; --line:#292c30; --line-strong:#383c42;
+  --accent:#c0fb5c; --accent-text:#c0fb5c; --accent-bg:#293620; --accent-ink:#111707;
+  --blue:#85c1ff; --blue-bg:#1e3041; --nav-bg:#17191df5; --radius:22px; --bottom-size:78px;
+  font-variant-numeric:tabular-nums; font-size:15px;
+}
+:root[data-theme=light] {
+  --bg:#f4f5f7; --rail:var(--bg); --panel:#fff; --surface:#eff1f4; --field:#f8f9fa;
+  --text:#131519; --muted:#57606d; --subtle:#626874; --line:#e4e6eb; --line-strong:#d3d8e0;
+  --nav-bg:#fffffffa; --accent-text:#477011; --accent-bg:#edf7da;
+}
+#storage-error {position:sticky;top:0;z-index:10;padding:14px;background:var(--danger-bg);color:var(--danger)}
+.shell {display:block}
+.main {max-width:1300px;min-height:auto;padding-top:30px}
+.main .panel, dialog {box-shadow:0 6px 22px #00000005}
+.brand {gap:9px}
+.brand-mark {background:none;color:var(--accent-text);width:38px;flex-basis:38px}
+.brand-mark svg {width:38px;height:38px}
+.brand strong {letter-spacing:-.06em;font-size:19px;font-style:italic}
+.page-heading {align-items:center;margin-bottom:23px}
+.page-heading h1 {font-size:clamp(34px,3vw,48px)}
+.heading-date {letter-spacing:.1em;color:var(--muted);font-size:12px;margin-bottom:5px}
+.heading-date svg {display:none}
+.button,.icon-button,.icon-tile,.tag,.modal-row {border-radius:13px}
+.button {min-height:46px;font-size:14px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.icon-button {width:42px;height:42px}
+.button.small-link {gap:5px;font-size:13px}
+.button.small-link svg {width:15px}
+.button[data-action=navigate].small-link {flex-direction:row-reverse}
+.panel {padding:21px}
+.panel-head h2 {font-size:18px;letter-spacing:-.04em}
+.panel-head {flex-wrap:wrap;margin-bottom:12px}
+.panel-head h2 svg {color:var(--muted)}
+.hero {min-height:315px;border-color:#323437;border-radius:var(--radius);background:#101113}
+.hero::before {background:linear-gradient(90deg,#101113f5,#101113ac 36%,transparent 84%),linear-gradient(0deg,#090a0d99,transparent 58%),url('./assets/training.webp') center 38% / cover no-repeat}
+.hero-content {padding:32px}
+.hero-kicker {background:transparent;padding:0;color:var(--accent);font-size:12px;letter-spacing:.13em;border:0}
+.hero-kicker i {background:var(--accent);border-radius:0;width:17px;height:3px;transform:skewX(-25deg)}
+.hero h2 {font-size:clamp(44px,4.7vw,72px);max-width:78%;margin:12px 0 0;letter-spacing:-.065em;line-height:1.04;text-wrap:balance}
+.hero-meta {font-size:14px;margin-top:12px}
+.hero p {max-width:min(390px,74%);font-size:14px;color:#c6c8cc;margin:7px 0 24px}
+.hero-actions,.row-tools,.review-row,.agenda-row,.plan-list button,.legend,.split,.edit-set {display:flex;align-items:center;gap:10px}
+.hero-actions,.row-tools {flex-wrap:wrap}
+.hero .button {padding-inline:19px;min-height:49px}
+.glass {color:white;background:#323336b3;border-color:#ffffff30;backdrop-filter:blur(16px)}
+.week-widget {padding-top:15px;padding-bottom:15px}
+.week-main {gap:19px}
+.week-main strong {font-size:16px}
+.week-main p,.strip small,.legend,.stat-caption,.row-grow small,.row-value small {font-size:12px}
+.ring {height:92px;width:92px;flex-basis:92px;background:conic-gradient(var(--accent-text) var(--percent),var(--line-strong) 0)}
+.ring span {font-size:29px;height:calc(100% - 15px);width:calc(100% - 15px)}
+.strip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:10px;border-top:1px solid var(--line)}
+.strip button {border-radius:13px;display:grid;justify-items:center;gap:4px;padding:5px 0}
+.strip b {display:grid;place-items:center;min-height:22px}
+.strip small,.legend,.hint,.counter small,.muscle span,.split span {color:var(--muted)}
+.strip .now {background:var(--surface);outline:1px solid var(--line-strong);color:var(--accent-text)}
+.strip span,.legend span {display:flex;gap:4px;align-items:center;min-height:6px}
+.strip i,.legend i {width:6px;height:6px;border-radius:50%;background:var(--accent-text);display:inline-block}
+i.rug {background:var(--blue)}
+.legend {justify-content:center;gap:21px;font-weight:650}
+.stat-card {padding:17px 19px}
+.stat-top {font-size:14px;letter-spacing:-.01em}
+.stat-value {font-size:30px}
+.review-row {padding:14px 20px}
+.review-row .row-grow strong,.row-grow strong {font-size:15px}
+.plan-list button,.agenda-row {width:100%;text-align:left;padding:13px 0;gap:14px}
+.plan-list button+button,.agenda-row+.agenda-row,.schedule-item+.schedule-item {border-top:1px solid var(--line)}
+.plan-list b {color:var(--muted);font-weight:750;font-size:17px;letter-spacing:-.04em}
+.agenda-row {min-height:77px}
+.agenda-row .date-tile {flex-basis:48px;min-height:50px;color:var(--muted);background:var(--surface);border-radius:14px}
+.agenda-row .date-tile small {font-size:11px}
+.agenda-row .date-tile strong {font-size:19px}
+.agenda-row.is-today .date-tile {background:var(--accent);color:var(--accent-ink)}
+.agenda-row strong svg {vertical-align:middle}
+.rugby-name {color:var(--blue)}
+.accent,.project-number {color:var(--accent-text)}
+.callout.amber,.row-grow .amber {color:var(--amber)}
+.hint,.cue {font-size:13px;line-height:1.6;margin:6px 0 10px}
+.cue {font-style:italic;overflow-wrap:anywhere}
+.split {justify-content:space-between;font-size:13px;min-height:36px;margin-block:4px}
+.split span,.split b,.plate-stack b {overflow-wrap:anywhere}
+.split b {text-align:right}
+.split .button {flex-shrink:1}
+.schedule-item {padding:14px 0}
+.counters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;padding:15px 0}
+.counter {min-width:0;display:grid;gap:3px}
+.counter small {font-size:12px;font-weight:650}
+.counter strong {font-size:clamp(17px,2.1vw,29px);letter-spacing:-.055em;line-height:1.22}
+dialog .counter strong {font-size:21px}
+.programme-card {padding:22px;position:relative;overflow:hidden}
+.programme-card h2 {font-size:27px}
+.programme-card p,.exercise-preview strong,.logger-title p {font-size:13px}
+.exercise-preview {font-size:14px;min-height:48px;align-items:center}
+.programme-actions .button {margin-top:5px}
+.programme-card .eyebrow {font-size:12px;letter-spacing:.11em}
+.mode {padding-block:15px;font-size:16px}
+.mode small {font-size:12px;font-weight:600}
+.mode small:last-child {display:block;margin:4px 0 0}
+.picked {border-color:var(--accent-text)}
+.targets,.metric-history {margin-block:8px 13px}
+summary {cursor:pointer;font-weight:750;font-size:14px;padding-block:9px}
+.targets[open] {padding-bottom:5px}
+.targets .split {border-bottom:1px solid var(--line)}
+.tip,.callout {display:flex;align-items:center;gap:8px;border-radius:12px;background:var(--surface);color:var(--muted);padding:11px 13px;font-size:13px;margin:9px 0}
+.tip span {flex:1}
+.tip svg,.callout svg {color:var(--accent-text)}
+.tip .button {min-height:38px}
+.callout {color:var(--text);padding:15px}
+.row-tools {gap:14px;justify-content:space-between;margin-top:5px}
+.workout-status {position:sticky;top:max(6px,env(safe-area-inset-top));z-index:2;box-shadow:0 10px 24px #0001}
+.logger-title {flex:1}
+.logger-title h2 {font-size:16px}
+.logger-card {scroll-margin:120px}
+.logger-card .tag {max-width:100%;white-space:normal;word-break:break-word}
+.set-number {align-content:center}
+.set-number small {font-size:10px;color:var(--accent-text)}
+.edit-set {gap:6px;align-items:flex-end}
+.edit-set b {align-self:center}
+.edit-set .switch-row {flex-direction:column;gap:6px;font-size:12px}
+.edit-set .field input {padding-inline:4px}
+.dialog-inner > h3,.panel>h3 {font-size:15px;margin-top:12px}
+.dialog-inner .dialog-actions .button {flex-shrink:1}
+.dialog-form,.modal-list,.field,.stack,.shot {min-width:0}
+.dialog-head p,.field>span,.dialog-form .switch-row {font-size:14px}
+.modal-row small,.tag {white-space:normal;overflow-wrap:anywhere}
+.plate-stack {display:flex;align-items:center;justify-content:center;position:relative;margin:20px auto;min-height:62px;gap:4px;flex-wrap:wrap}
+.plate-stack i {position:absolute;width:100%;height:13px;background:var(--line-strong);border-radius:99px}
+.plate-stack b {position:relative;display:grid;place-items:center;border-radius:7px;background:var(--accent);padding:4px 9px;color:var(--accent-ink)}
+.ranges {display:flex;gap:2px;max-width:100%;margin:4px 0}
+.ranges button {flex:1;min-width:0;white-space:normal;min-height:38px;padding-inline:9px}
+.heat {display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin:14px 0}
+.heat button {height:20px;background:var(--surface);border-radius:5px}
+.heat .lit {background:var(--accent-text)}
+.heat .future {opacity:.28}
+.heat .outline,.heat button:hover {outline:1px solid var(--accent-text)}
+.muscle {display:grid;grid-template-columns:minmax(94px,1fr) 1.4fr 30px;gap:10px;align-items:center;font-size:13px;min-height:32px}
+.muscle b {text-align:right}
+.muscle progress,.panel > progress {width:100%;height:9px}
+.project-number {font-size:38px;font-weight:800;letter-spacing:-.06em}
+.project {background:radial-gradient(ellipse at 98% -5%,var(--accent-bg),transparent 55%),var(--panel)}
+.shots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.shot img {display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--field);border-radius:12px}
+.shot select {width:100%;background:var(--surface);border:0;border-radius:8px;margin-top:8px;font-size:13px;padding:7px 1px}
+.metric-main {flex-wrap:wrap}
+.metric-panel .segmented {width:100%;display:flex;margin-top:12px}
+.metric-panel .segmented button {flex:1;padding-inline:4px}
+#main[data-page=body] .metric-panel .panel-head {min-height:auto}
+.switch-row {cursor:pointer}
+.actions {flex-wrap:wrap}
+.dialog-inner input[type=file] {max-width:100%;font-size:14px}
+@media(min-width:761px) {
+  .rail {position:relative;width:min(100%,1300px);padding:14px clamp(24px,3.05vw,52px);height:auto;min-height:0;margin-inline:auto;flex-direction:row;align-items:center;justify-content:space-between;border:0;border-bottom:1px solid var(--line)}
+  .rail .brand {margin:0}
+  .rail-nav {display:flex;gap:5px}
+  .rail .nav-item {min-height:42px;gap:8px;padding:8px 16px;border-radius:99px;font-size:14px}
+  .rail .nav-item.current::after {display:none}
+  .rail-profile {margin:0;border:0;padding:0}
+  .rail-profile .icon-tile {border-radius:50%;height:40px;width:40px}
+  .rail-profile svg:last-child:not(.icon-tile svg) {display:none}
+  .rail-profile .icon-tile svg {display:block}
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .rail-profile>span:nth-child(2),.rail-nav .nav-item svg {display:none}
+  .rail .nav-item {padding-inline:12px}
+  .home-top,.home-bottom {grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr)}
+  .stat-card {padding:13px}
+  .stat-top {font-size:13px}
+  .stat-top>svg {display:none}
+  .hero-content {padding:23px}
+  .panel {padding:16px}
+}
+@media(max-width:760px) {
+  .mobile-header {border:none;padding-inline:18px}
+  .mobile-header .icon-button {border-radius:50%;background:var(--panel)}
+  .bottom-nav {left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(9px,calc(env(safe-area-inset-bottom) - 6px));max-width:510px;margin:auto;padding:6px;border:1px solid var(--line-strong);min-height:0;border-radius:24px;box-shadow:0 6px 32px #0003}
+  .bottom-nav .nav-item {font-size:11px;gap:4px;min-height:54px;border-radius:18px}
+  .bottom-nav .nav-item.current {background:var(--accent-bg)}
+  .bottom-nav .nav-item.current::before {display:none}
+  .main {padding:9px max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .page-heading {margin-bottom:18px}
+  .page-heading h1 {font-size:33px}
+  .heading-date {font-size:11px}
+  .panel {padding:16px}
+  .home-top,.home-bottom,.content-grid {grid-template-columns:minmax(0,1fr)}
+  .home-top .hero {min-height:248px}
+  .hero-content {padding:21px}
+  .hero h2 {font-size:clamp(37px,10.5vw,55px);max-width:91%}
+  .hero p {font-size:13px;margin:7px 0 19px;max-width:82%}
+  .hero .button {padding-inline:14px;min-height:46px}
+  .hero-meta {font-size:13px}
+  .hero::before {background-position:center,center,62% 40%}
+  .stats-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .stat-card {padding:13px}
+  .stat-top {font-size:13px;gap:6px}
+  .stat-top>svg {display:none}
+  .stat-value {font-size:25px}
+  .stat-caption {font-size:12px}
+  .ring {flex-basis:61px;width:61px;height:61px}
+  .ring span {font-size:21px;width:calc(100% - 10px);height:calc(100% - 10px)}
+  .week-widget {display:grid;grid-template-columns:70px 1fr;gap:10px 0;padding:10px 15px 14px}
+  .week-widget .panel-head {grid-column:span 2}
+  .week-main>div:last-child,.legend {display:none}
+  .strip {border:0;padding:0;gap:0}
+  .strip small {font-size:11px}
+  .strip b {font-size:14px}
+  .strip button {gap:1px;border-radius:10px}
+  .review-row {padding:12px}
+  .workout-status {padding:11px}
+  .logger-card {padding-inline:12px}
+  .logger-title .icon-tile {display:none}
+  .logger-page .page-heading h1 {font-size:28px}
+  .row-tools {gap:7px}
+  .row-tools .button {font-size:12px;gap:3px}
+  .row-tools svg {width:14px}
+  .rest-panel {bottom:calc(89px + env(safe-area-inset-bottom))}
+  .section-title,.resume-banner,.equipment .panel-head {flex-wrap:wrap}
+  .switch-row input {width:44px}
+  dialog {margin:auto auto 0;border-radius:25px 25px 0 0;max-height:91dvh;width:100%;max-width:600px;animation:slide .2s ease-out}
+  .dialog-inner {padding:22px 16px calc(17px + env(safe-area-inset-bottom))}
+  @keyframes slide {from{opacity:.55;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .tag {font-size:12px}
+}
+@media(max-width:380px) {
+  .main {padding-inline:11px}
+  .panel {padding:12px}
+  .week-widget {grid-template-columns:60px 1fr}
+  .ring {width:52px;height:52px;flex-basis:52px}
+  .ring span {font-size:19px}
+  .ring small {font-size:12px}
+  .page-heading h1 {font-size:27px}
+  .stat-top {font-size:12px}
+  .hero-content {padding:17px}
+  .hero h2 {font-size:36px}
+  .hero-actions {gap:6px}
+  .hero .button {font-size:13px;padding-inline:10px}
+  .heading-date {font-size:10px;letter-spacing:.045em}
+  .logger-card {padding-inline:8px}
+  .row-tools svg,.review-row .icon-tile {display:none}
+  .bottom-nav .nav-item {font-size:10px}
+  .dialog-inner .button {font-size:13px}
+  .segmented button {padding:6px}
+}
+@media(prefers-reduced-motion:reduce) {dialog {animation:none}}

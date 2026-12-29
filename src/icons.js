@@ -1,4 +1,5 @@
 const paths = {
+  logo: '<path fill="currentColor" stroke="none" d="M1 20 10 4h5L6 20zm8 0 7.5-13.4L23 20h-5l-1.9-4H11z"/>',
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
   dumbbell: '<path d="m6.5 17.5 11-11M3 16l5 5m8-18 5 5M3 21l1.5-1.5M21 3l-1.5 1.5M4.5 13.5l6 6m3-15 6 6"/>',
   progress: '<path d="M3 3v18h18M7 15l4-4 4 2 6-7m0 0h-4m4 0v4"/>',

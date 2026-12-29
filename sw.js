@@ -1,6 +1,7 @@
-const CACHE = 'athlete-hq-v2.0.1';
+const CACHE = 'athlete-hq-v2.1.2';
 const FILES = [
-  './index.html', './manifest.json', './styles.css',
+  './index.html', './manifest.json', './styles.css', './performance.css',
+  './src/screens.js', './src/storage.js', './src/coach.js',
   './src/app.js', './src/model.js', './src/ui.js', './src/icons.js', './src/charts.js',
   './assets/training.webp', './assets/icon-192.png', './assets/icon-512.png', './assets/manrope.woff2',
 ];
@@ -24,7 +25,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE)).match(shell)));
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(shell)) ?? fetch(request)));
     return;
   }
   if (assets.has(request.url)) {

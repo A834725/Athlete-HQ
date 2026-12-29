@@ -109,8 +109,10 @@ export function nextMay(today = dateKey()) {
 
 export function freshDatabase(today = dateKey()) {
   return {
-    version: 2, workouts: [], weight: [], waist: [], rugby: [], recovery: [],
-    settings: { name: '', theme: 'dark', holiday: nextMay(today), defaultRest: 90, autoRest: true },
+    version: 3, workouts: [], weight: [], rugby: [], recovery: [], exceptions: [], meals: [], foods: [],
+    settings: { name: '', theme: 'dark', holiday: nextMay(today), defaultRest: 90, autoRest: true,
+      bar: 20, plates: [20, 20, 10, 5, 2.5], step: 1, equipment: [...EQUIPMENT], season: 'in',
+      protein: null, calories: null, minimum: null, maximum: null, since: today, nutrition: true, reminders: true },
     programme: copy(DEFAULT_PLAN), active: null,
   };
 }
@@ -146,6 +148,7 @@ function normalizeSet(set, legacy = false) {
   const reps = between(set.reps, 0, 86400);
   return {
     id: String(set.id ?? uid()), weight, reps, done: set.done === true,
+    warmup: set.warmup === true, rir: between(set.rir, 0, 10),
     ...(legacy || set.legacy === true ? { legacy: true } : {}),
   };
 }
@@ -156,6 +159,7 @@ function normalizeLoggedExercise(item, defaultRest, legacy = false) {
   const key = string(item.key) || exerciseKey(name);
   const preset = EXERCISES.find(option => option.key === key);
   return {
+    note: string(item.note), partner: string(item.partner),
     id: String(item.id ?? uid()), key, name, target: string(item.target),
     mode: Object.hasOwn(MODES, item.mode) ? item.mode : preset?.mode ?? 'weight',
     side: ['', 'leg', 'arm'].includes(item.side) ? item.side : preset?.side ?? '',
@@ -165,16 +169,29 @@ function normalizeLoggedExercise(item, defaultRest, legacy = false) {
 }
 
 export function normalizeDatabase(raw, today = dateKey()) {
-  if (!isRecord(raw) || ![undefined, 1, 2].includes(raw.version) ||
-      !['workouts', 'weight', 'waist'].every(key => Array.isArray(raw[key]))) {
+  if (!isRecord(raw) || ![undefined, 1, 2, 3].includes(raw.version) ||
+      !['workouts', 'weight'].every(key => Array.isArray(raw[key]))) {
     throw new Error('Choose a valid Athlete HQ backup.');
   }
   const database = freshDatabase(today);
-  const legacy = raw.version !== 2;
+  if (isDate(raw.backupDate)) database.backupDate=raw.backupDate;
+  const legacy = (raw.version ?? 1) === 1;
+  // Retain original measurements for round trips only, with no tracking UI.
+  if (Array.isArray(raw.waist)) database.waist = copy(raw.waist);
   const settings = isRecord(raw.settings) ? raw.settings : {};
   database.settings = {
+    ...database.settings,
     name: string(settings.name),
-    theme: settings.theme === 'light' ? 'light' : 'dark',
+    since: isDate(settings.since) ? settings.since : [today, ...raw.workouts.map(w => w?.date).filter(isDate),
+      ...raw.weight.map(w => w?.date).filter(isDate)].sort()[0],
+    bar: between(settings.bar, 1, 100, 20),
+    plates: Array.isArray(settings.plates) ? settings.plates.map(Number).filter(x => between(x, 0.01, 100)).slice(0, 30) : database.settings.plates,
+    step: between(settings.step, 0.01, 50, 1),
+    equipment: Array.isArray(settings.equipment) ? EQUIPMENT.filter(x => settings.equipment.includes(x)) : [...EQUIPMENT],
+    season: settings.season === 'off' ? 'off' : 'in',
+    ...Object.fromEntries(['protein', 'calories', 'minimum', 'maximum'].map(k => [k, between(settings[k], 0.1, 100000)])),
+    nutrition: settings.nutrition !== false, reminders: settings.reminders !== false,
+    theme: ['system','light'].includes(settings.theme) ? settings.theme : 'dark',
     holiday: isDate(settings.holiday) ? settings.holiday : nextMay(today),
     defaultRest: Math.trunc(between(settings.defaultRest, 0, 1800, 90)),
     autoRest: settings.autoRest !== false,
@@ -193,7 +210,7 @@ export function normalizeDatabase(raw, today = dateKey()) {
     return {
       id: String(item.id ?? uid()), programmeId: string(item.programmeId) || template?.id || null,
       name: string(item.name) || template?.name || 'Workout', date: item.date,
-      notes: string(item.notes), exercises,
+      notes: string(item.notes), exercises, variant: string(item.variant, 'full'),
       startedAt: between(item.startedAt, 0, Number.MAX_SAFE_INTEGER),
       ...(active ? {
         timer: isRecord(item.timer) ? {
@@ -208,23 +225,32 @@ export function normalizeDatabase(raw, today = dateKey()) {
   };
   database.workouts = list(raw.workouts).filter(item => isDate(item.date)).map(item => workout(item));
   if (isRecord(raw.active) && isDate(raw.active.date)) database.active = workout(raw.active, true);
-  for (const type of ['weight', 'waist']) {
-    database[type] = list(raw[type]).filter(item => isDate(item.date) && number(item.value) > 0)
-      .map(item => ({ id: String(item.id ?? uid()), date: item.date, value: number(item.value) }));
-  }
+  database.weight = list(raw.weight).filter(item => isDate(item.date) && number(item.value) > 0)
+    .map(item => ({ id: String(item.id ?? uid()), date: item.date, value: number(item.value) }));
   database.rugby = list(raw.rugby).filter(item => isDate(item.date)).map(item => ({
     id: String(item.id ?? uid()), date: item.date, name: string(item.name) || 'Rugby',
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) ? item.time : '',
     type: item.type === 'match' ? 'match' : 'training',
+    minutes: between(item.minutes, 1, 1440), intensity: between(item.intensity, 1, 10),
+    series: string(item.series),
   }));
   database.recovery = list(raw.recovery).filter(item => isDate(item.date) && [item.sleep, item.energy, item.soreness]
     .every(value => between(value, 1, 5) !== null)).map(item => ({
       date: item.date, sleep: Number(item.sleep), energy: Number(item.energy), soreness: Number(item.soreness),
+      fatigue: between(item.fatigue, 1, 5), hours: between(item.hours, 0, 24),
     }));
+  database.exceptions = list(raw.exceptions).filter(x => isDate(x.date) && (x.to === null || isDate(x.to)))
+    .map(x => ({ date: x.date, to: x.to, programmeId: string(x.programmeId) }));
+  for (const key of ['meals', 'foods']) {
+    database[key] = list(raw[key]).filter(x => key === 'foods' || isDate(x.date)).map(x => ({
+      id: String(x.id ?? uid()), name: string(x.name, 'Meal'), calories: between(x.calories, 0, 100000, 0),
+      protein: between(x.protein, 0, 10000, 0), ...(key === 'meals' ? { date: x.date } : {}),
+    }));
+  }
   return database;
 }
 
-export const workingSet = set => set.done || set.legacy === true && set.reps > 0;
+export const workingSet = set => !set.warmup && (set.done || set.legacy === true && set.reps > 0);
 export const completedCount = workout => workout.exercises.reduce((total, item) =>
   total + item.sets.filter(set => set.done).length, 0);
 export const workoutVolume = workout => workout.exercises.reduce((total, item) =>
@@ -236,18 +262,19 @@ export const workoutHistory = database => database.workouts.slice()
 export const recentWorkouts = (database, today = dateKey()) =>
   workoutHistory(database).filter(item => item.date <= today);
 
-const performanceKey = item => JSON.stringify([item.key, item.mode, item.side]);
+export const performanceKey = item => JSON.stringify([item.key, item.mode, item.side]);
 
 export function previousSets(database, item, date, preferredId, cache) {
   const cacheKey = JSON.stringify([performanceKey(item), date, preferredId]);
   if (cache?.has(cacheKey)) return cache.get(cacheKey);
-  const candidates = recentWorkouts(database, date).map(workout => ({
+  const candidates = recentWorkouts(database, date).filter(w => w.variant !== 'recovery').map(workout => ({
     workout, exercise: workout.exercises.find(exercise => exercise.key === item.key && exercise.mode === item.mode &&
       exercise.side === item.side &&
       exercise.sets.some(set => workingSet(set) && set.reps > 0)),
   })).filter(item => item.exercise);
   const same = candidates.find(item => preferredId && item.workout.programmeId === preferredId);
-  const result = (same ?? candidates[0])?.exercise.sets.filter(set => workingSet(set) && set.reps > 0) ?? [];
+  const fallback = preferredId && item.key === 'bench' ? null : candidates[0];
+  const result = (same ?? fallback)?.exercise.sets.filter(set => workingSet(set) && set.reps > 0) ?? [];
   cache?.set(cacheKey, result);
   return result;
 }
@@ -256,12 +283,12 @@ export function loggerExercise(database, item, date, preferredId) {
   const previous = previousSets(database, item, date, preferredId);
   return {
     id: uid(), key: item.key, name: item.name, mode: item.mode, side: item.side,
-    rest: item.rest, target: targetLabel(item),
+    rest: item.rest, target: targetLabel(item), note: '', partner: '',
     sets: Array.from({ length: item.sets }, (_, index) => {
       const match = previous[index] ?? previous.at(-1);
       return {
         id: uid(), done: false,
-        weight: item.mode === 'weight' ? match?.weight ?? null : null,
+        weight: item.mode === 'weight' ? match?.weight ?? null : null, rir: null, warmup: false,
         reps: match?.reps ?? item.reps,
       };
     }),
@@ -271,9 +298,16 @@ export function loggerExercise(database, item, date, preferredId) {
 export function startSession(database, template, date = dateKey(), now = Date.now()) {
   return {
     id: uid(), programmeId: template?.id ?? null,
-    name: template?.name ?? 'Custom workout', date, notes: '', startedAt: now, timer: null,
+    name: template?.name ?? 'Custom workout', variant: 'full', date, notes: '', startedAt: now, timer: null,
     exercises: template?.exercises.map(item => loggerExercise(database, item, date, template.id)) ?? [],
   };
+}
+
+export function scheduled(database, date) {
+  return database.programme.filter(item => item.exercises.length && (
+    item.weekday === weekday(date) && !database.exceptions.some(x => x.programmeId === item.id && x.date === date) ||
+    database.exceptions.some(x => x.programmeId === item.id && x.to === date)
+  ));
 }
 
 export function weekStats(database, start, today = dateKey()) {
@@ -284,29 +318,33 @@ export function weekStats(database, start, today = dateKey()) {
     const sessions = workouts.filter(workout => workout.date === date);
     return {
       name, date, workouts: sessions, volume: sessions.reduce((sum, workout) => sum + workoutVolume(workout), 0),
-      planned: database.programme.filter(item => item.weekday === index),
+      planned: scheduled(database, date),
+      recovery: database.exceptions.filter(x => x.date === date && !x.to),
     };
   });
   const planned = days.reduce((sum, day) => sum + day.planned.length, 0);
   return {
     workouts, days, planned, count: workouts.length,
-    sets: workouts.reduce((sum, item) => sum + completedCount(item), 0),
+    sets: workouts.reduce((sum, item) => sum + item.exercises.reduce((n,e) => n + e.sets.filter(workingSet).length, 0), 0),
     volume: days.reduce((sum, day) => sum + day.volume, 0),
   };
 }
 
 export function trainingStreak(database, today, current) {
-  if (!current.planned) return 0;
   const trainingWeeks = new Map();
   for (const workout of recentWorkouts(database, today)) {
     const start = weekStart(workout.date);
     trainingWeeks.set(start, (trainingWeeks.get(start) ?? 0) + 1);
   }
   const first = weekStart(today);
-  let start = current.count >= current.planned ? first : shiftDate(first, -7);
+  let start = current.planned && current.count >= current.planned ? first : shiftDate(first, -7);
   let streak = 0;
-  while ((trainingWeeks.get(start) ?? 0) >= current.planned) {
-    streak += 1;
+  while (true) {
+    const planned = DAYS.reduce((n, _, index) => n + scheduled(database, shiftDate(start, index)).length, 0);
+    if (!planned) {
+      if (!database.exceptions.some(x => !x.to && weekStart(x.date) === start)) break;
+    } else if ((trainingWeeks.get(start) ?? 0) >= planned) streak++;
+    else break;
     start = shiftDate(start, -7);
   }
   return streak;
@@ -322,7 +360,7 @@ export function personalRecords(database, today = dateKey()) {
         const old = records.get(key);
         const load = item.mode === 'weight' ? set.weight ?? 0 : 0;
         if (!old || load > old.weight || load === old.weight && set.reps > old.reps) {
-          records.set(key, { name: item.name, mode: item.mode, side: item.side, weight: load, reps: set.reps, date: workout.date });
+          records.set(key, { key: item.key, name: item.name, mode: item.mode, side: item.side, weight: load, reps: set.reps, date: workout.date });
         }
       }
     }
@@ -351,27 +389,42 @@ export function upcomingRugby(database, today = dateKey(), now = new Date()) {
 export function readiness(database, today) {
   const entry = database.recovery.find(item => item.date === today);
   if (!entry) return null;
-  const score = Math.round(((entry.sleep - 1) + (entry.energy - 1) + (5 - entry.soreness)) / 12 * 100);
+  const factors = [entry.sleep - 1, entry.energy - 1, 5 - entry.soreness];
+  if (entry.fatigue) factors.push(5 - entry.fatigue);
+  const score = Math.round(25 * factors.reduce((a, b) => a + b) / factors.length);
   return { entry, score, label: score >= 75 ? 'High' : score >= 42 ? 'Moderate' : 'Low' };
+}
+
+export function nearMatch(database, today, now = new Date()) {
+  return upcomingRugby(database, today, now).find(item => item.type === 'match' && (
+    item.time ? new Date(`${item.date}T${item.time}:00`) - now <= 48 * 3600000 : daysBetween(today, item.date) <= 2
+  ));
 }
 
 export function recommendation(database, today, current, now = new Date()) {
   const completed = new Set(current.workouts.map(item => item.programmeId));
-  const available = database.programme.filter(item => item.exercises.length);
-  const ordered = available.filter(item => item.weekday !== null).sort((a, b) => a.weekday - b.weekday);
-  const pending = ordered.filter(item => !completed.has(item.id));
-  const day = weekday(today);
-  const template = pending.find(item => item.weekday === day) ?? pending.find(item => item.weekday < day)
-    ?? pending[0] ?? available.find(item => !completed.has(item.id)) ?? ordered[0] ?? available[0];
-  const match = upcomingRugby(database, today, now).find(item => {
-    if (item.type !== 'match') return false;
-    return item.time ? new Date(`${item.date}T${item.time}:00`) - now <= 48 * 3600000
-      : daysBetween(today, item.date) < 2;
-  });
+  const pending = current.days.flatMap(day => day.planned.filter(item => !completed.has(item.id))
+    .map(item => ({ template: item, date: day.date })));
+  const next = pending.find(item => item.date === today) ?? pending[0];
+  const template = next?.template ?? database.programme.find(item => item.exercises.length && !completed.has(item.id));
+  const match = nearMatch(database, today, now);
+  const training = database.rugby.find(item => item.date === today && item.type === 'training');
   const status = readiness(database, today);
-  const guidance = match ? 'A match is coming up. Keep lower-body work light or move this session.'
-    : status?.label === 'Low' ? 'Readiness is low. Consider a lighter session or an extra rest day.'
-    : current.planned > 0 && current.count >= current.planned ? 'Weekly goal complete. Start another session whenever you’re ready.'
-    : template?.focus || 'Start a session and log your training.';
-  return { template, guidance };
+  const complete = !pending.length && current.planned > 0 && current.count >= current.planned;
+  const justTrained = current.workouts.some(w => w.date === today) && next?.date !== today;
+  const resting = current.days.some(d => d.date === today && d.recovery.length && !d.planned.length);
+  const played = database.rugby.some(x => x.date === today && x.type === 'match');
+  const postMatch = database.settings.season === 'in' && database.rugby.some(x=>x.type==='match' && shiftDate(x.date,1)===today);
+  const reduce = postMatch || !!match || played || status?.label === 'Low' || resting ||
+    (database.settings.season === 'in' && !!training);
+  let guidance = template?.focus || 'Choose a session to begin.';
+  if (justTrained) guidance = 'Session saved. Review your work and take time to recover.';
+  if (complete) guidance = 'Weekly goal complete. Review your training or take a rest day.';
+  if (training && !complete) guidance = 'Rugby training today. Save a full lift for a clear day.';
+  if (status?.label === 'Low') guidance = 'Energy or recovery is low. Rest or choose a short, easy session.';
+  if (postMatch) guidance = 'You had a match scheduled yesterday. Check in before choosing a light session.';
+  if (resting) guidance = 'You marked today for recovery. Your weekly target has been adjusted.';
+  if (match) guidance = 'A match is coming up. Move heavy leg work or choose a light session.';
+  if (played) guidance = 'Match day. Keep the gym session for another day.';
+  return { template, guidance, match, training, complete, justTrained, reduce, resting, played, date: next?.date };
 }
